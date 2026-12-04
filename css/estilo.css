@@ -1,0 +1,894 @@
+/* estilo.css: visual "sóbrio" do cliente (Direção D do DESIGN.md, paleta Petróleo), igual em todas as páginas
+   regras completas no DESIGN.md; aqui só o que o navegador precisa */
+
+/* ---------- 1. tokens: cores, espaços e raios usados no arquivo inteiro ---------- */
+:root {
+    --fundo: #ffffff;
+    --superficie: #f2f6f6;      /* filtros, caixas de confirmação, hover da linha */
+    --tinta: #142224;           /* texto */
+    --apagado: #56676a;         /* rótulos, datas, cabeçalho das tabelas */
+    --linha: #dfe7e7;           /* linhas das tabelas e divisões */
+    --borda: #c3cfcf;           /* borda dos campos */
+    --borda-forte: #839396;     /* contorno do botão secundário */
+    --acento: #0f5257;          /* petróleo: botão primário, links, foco, menu ativo */
+    --acento-escuro: #0f4a4e;   /* hover do botão primário */
+    --acento-linha: rgba(15, 82, 87, 0.25);  /* linha fina embaixo dos links */
+    --acento-anel: rgba(15, 82, 87, 0.15);   /* anel do campo em foco */
+    --destaque: var(--acento);  /* anel de foco e barra do menu ativo */
+
+    /* status: só na bolinha ao lado da palavra */
+    --verde: #2f6b45;
+    --cinza: #56676a;
+    --vermelho: #9b2c2c;
+    --fundo-erro: #fbf4f3;
+    --linha-erro: #efd6d3;
+    --fundo-ok: #f2f7f4;
+    --linha-ok: #d3e5d9;
+
+    /* escala de espaços: 4, 8, 12, 16, 24, 32, 48, 64 */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+
+    --r-sm: 8px;                /* campos, botões e notas */
+    --r-md: 12px;               /* avisos, filtros, ficha e caixas */
+
+    --largura: 1120px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --fonte: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- 2. base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: var(--fonte);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--tinta);
+    background: var(--fundo);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+h2 {
+    margin: var(--s-7) 0 var(--s-4);
+    font-size: 20px;
+}
+
+h3 {
+    margin: var(--s-6) 0 var(--s-3);
+    font-size: 16px;
+}
+
+p {
+    margin: 0 0 var(--s-4);
+    max-width: 62ch;
+}
+
+/* links do conteúdo: linha fina embaixo que se desenha em azul no hover */
+main a:not(.btn) {
+    color: var(--acento);
+    text-decoration: none;
+    background-image:
+        linear-gradient(var(--acento), var(--acento)),
+        linear-gradient(var(--acento-linha), var(--acento-linha));
+    background-size: 0 1px, 100% 1px;
+    background-position: 0 100%, 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 150ms var(--ease);
+}
+
+main a:not(.btn):hover {
+    background-size: 100% 1px, 100% 1px;
+}
+
+/* foco do teclado: anel de 2px no acento, sem animação */
+:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+/* "Pular para o conteúdo": fica fora da tela até o primeiro Tab */
+.pular {
+    position: absolute;
+    left: var(--s-4);
+    top: -100px;
+    z-index: 20;
+    padding: var(--s-2) var(--s-4);
+    background: var(--acento);
+    color: #ffffff;
+    border-radius: var(--r-sm);
+    text-decoration: none;
+}
+
+.pular:focus {
+    top: var(--s-2);
+}
+
+/* ---------- 3. topo e menu ---------- */
+.topo {
+    background: var(--fundo);
+    border-bottom: 1px solid var(--linha);
+}
+
+.topo__conteudo {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    max-width: var(--largura);
+    min-height: 64px;
+    margin: 0 auto;
+    padding: 0 var(--s-5);
+}
+
+.marca {
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--tinta);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.topo nav {
+    display: flex;
+    align-self: stretch;
+    gap: var(--s-5);
+}
+
+.topo nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--apagado);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms var(--ease);
+}
+
+.topo nav a:hover,
+.topo nav a[aria-current="page"] {
+    color: var(--tinta);
+}
+
+/* barra de 2px embaixo da página atual */
+.topo nav a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--destaque);
+}
+
+/* nome, papel e "Sair" no fim da barra */
+.usuario {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--apagado);
+    white-space: nowrap;
+}
+
+.usuario p {
+    margin: 0;
+}
+
+.usuario strong {
+    font-weight: 500;
+    color: var(--tinta);
+}
+
+.usuario a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tinta);
+    text-decoration: underline;
+    text-decoration-color: var(--borda);
+    text-underline-offset: 4px;
+}
+
+.usuario a:hover {
+    text-decoration-color: var(--tinta);
+}
+
+/* ---------- 4. conteúdo ---------- */
+main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: var(--s-7) var(--s-5) var(--s-8);
+}
+
+/* título da página, com o botão principal à direita */
+.titulo-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+}
+
+.titulo-pagina p {
+    margin: var(--s-2) 0 0;
+    color: var(--apagado);
+}
+
+/* link de volta, acima do título */
+.voltar {
+    display: inline-block;
+    margin-bottom: var(--s-3);
+    font-size: 14px;
+}
+
+/* conteúdo estreito: formulários e login */
+.estreito {
+    max-width: 560px;
+}
+
+.apagado {
+    color: var(--apagado);
+}
+
+/* texto só para leitor de tela (ex.: cabeçalho da coluna de ações) */
+.oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.numero,
+td,
+.ficha dd {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 5. avisos (erro da API, sucesso, API fora do ar) ---------- */
+.aviso {
+    margin: 0 0 var(--s-5);
+    padding: var(--s-3) var(--s-4);
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--r-md);
+    color: var(--tinta);
+}
+
+.aviso.erro {
+    background: var(--fundo-erro);
+    border-color: var(--linha-erro);
+}
+
+.aviso.ok {
+    background: var(--fundo-ok);
+    border-color: var(--linha-ok);
+}
+
+.aviso strong {
+    font-weight: 600;
+}
+
+/* ---------- 6. botões: um primário por tela, o resto secundário ---------- */
+.btn,
+button:not([class]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 150ms var(--ease),
+        border-color 150ms var(--ease),
+        transform 150ms var(--ease);
+}
+
+.btn-primario,
+button:not([class]) {
+    background: var(--acento);
+    color: #ffffff;
+}
+
+.btn-primario:hover,
+button:not([class]):hover {
+    background: var(--acento-escuro);
+}
+
+.btn-secundario {
+    background: var(--fundo);
+    border-color: var(--borda-forte);
+    color: var(--tinta);
+}
+
+.btn-secundario:hover {
+    background: var(--superficie);
+    border-color: var(--tinta);
+}
+
+/* botão dentro de uma linha da tabela: mesma altura, menos padding */
+.btn-compacto {
+    padding: 0 var(--s-4);
+}
+
+/* hover sobe 1px e o clique afunda, só com mouse */
+@media (hover: hover) and (pointer: fine) {
+    .btn:hover,
+    button:not([class]):hover {
+        transform: translateY(-1px);
+    }
+
+    .btn:active,
+    button:not([class]):active {
+        transform: translateY(1px) scale(0.985);
+        transition-duration: 90ms;
+    }
+}
+
+/* fila de botões no fim de um formulário ou de uma ficha */
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+}
+
+/* formulário de um botão só, dentro de uma linha ou de .acoes */
+.form-inline {
+    display: inline;
+    margin: 0;
+}
+
+/* ---------- 7. formulários ---------- */
+.campo {
+    margin-bottom: var(--s-5);
+}
+
+label,
+legend,
+.rotulo {
+    display: block;
+    padding: 0;
+    margin-bottom: var(--s-1);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tinta);
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--borda);
+    border-radius: var(--r-sm);
+    background: var(--fundo);
+    font: inherit;
+    font-size: 16px;
+    color: var(--tinta);
+    transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+textarea {
+    min-height: 120px;
+    padding: var(--s-3);
+    resize: vertical;
+}
+
+/* o campo em foco troca a borda e ganha um anel suave no lugar do contorno */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--acento);
+    box-shadow: 0 0 0 3px var(--acento-anel);
+}
+
+[aria-invalid="true"] {
+    border-color: var(--vermelho) !important;
+}
+
+/* problema de um campo, vindo do "detalhes" de um erro 400 */
+.erro-campo {
+    margin: var(--s-1) 0 0;
+    font-size: 14px;
+    color: var(--vermelho);
+}
+
+/* texto de ajuda embaixo do campo */
+.dica {
+    margin: var(--s-1) 0 0;
+    font-size: 14px;
+    color: var(--apagado);
+}
+
+/* campo que só mostra o valor (disciplina na edição) */
+.valor-fixo {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--s-3);
+    background: var(--superficie);
+    border-radius: var(--r-sm);
+}
+
+/* dois campos lado a lado (início e fim) */
+.linha-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+}
+
+fieldset {
+    margin: 0 0 var(--s-5);
+    padding: 0;
+    border: 0;
+}
+
+/* lista de checkboxes (disciplinas do monitor) */
+.opcoes {
+    border-top: 1px solid var(--linha);
+}
+
+.opcao {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 48px;
+    margin: 0;
+    border-bottom: 1px solid var(--linha);
+    font-size: 16px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.opcao input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--acento);
+}
+
+/* nota de 1 a 5: cinco botões lado a lado */
+.notas {
+    display: flex;
+    gap: var(--s-2);
+}
+
+.nota {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border: 1px solid var(--borda);
+    border-radius: var(--r-sm);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.nota input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.nota:hover {
+    border-color: var(--tinta);
+}
+
+.nota:has(input:checked) {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #ffffff;
+}
+
+.nota:has(input:focus-visible) {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+/* filtros em cima das listagens */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+    padding: var(--s-4);
+    background: var(--superficie);
+    border-radius: var(--r-md);
+}
+
+.filtros .campo {
+    flex: 1 1 180px;
+    margin: 0;
+}
+
+.filtros .acoes {
+    margin: 0;
+}
+
+/* ---------- 8. tabelas ---------- */
+/* as linhas passam 16px de cada lado do texto, para o hover ter respiro;
+   o texto continua alinhado com o título */
+table {
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: var(--s-4);
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    padding-top: 0;
+    padding-bottom: var(--s-3);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--apagado);
+    border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+}
+
+td {
+    border-bottom: 1px solid var(--linha);
+}
+
+tbody tr {
+    transition: background-color 150ms var(--ease);
+}
+
+tbody tr:hover {
+    background: var(--superficie);
+}
+
+th.numero,
+td.numero {
+    text-align: right;
+}
+
+td.acoes-linha {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* segunda linha da célula: horário, matrícula, código */
+.sub {
+    display: block;
+    font-size: 14px;
+    color: var(--apagado);
+}
+
+/* ---------- 9. status: bolinha colorida + palavra ---------- */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cor-status, var(--cinza));
+}
+
+.status.aberta,
+.status.ativa,
+.status.ativo {
+    --cor-status: var(--verde);
+}
+
+.status.concluida,
+.status.inativo {
+    --cor-status: var(--cinza);
+}
+
+.status.cancelada {
+    --cor-status: var(--vermelho);
+}
+
+/* ---------- 10. ficha do detalhe, confirmação e lista vazia ---------- */
+.ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--s-5) var(--s-6);
+    margin: 0;
+    padding: var(--s-5);
+    background: var(--superficie);
+    border-radius: var(--r-md);
+}
+
+.ficha dt {
+    font-size: 14px;
+    color: var(--apagado);
+}
+
+.ficha dd {
+    margin: var(--s-1) 0 0;
+}
+
+.confirmacao {
+    margin-top: var(--s-6);
+    padding: var(--s-5);
+    background: var(--fundo-erro);
+    border: 1px solid var(--linha-erro);
+    border-radius: var(--r-md);
+}
+
+.confirmacao p {
+    margin: 0;
+}
+
+.confirmacao .acoes {
+    margin-top: var(--s-4);
+}
+
+.vazio {
+    padding: var(--s-6) var(--s-5);
+    background: var(--superficie);
+    border-radius: var(--r-md);
+}
+
+.vazio p {
+    margin: 0 0 var(--s-2);
+}
+
+/* ---------- 11. login ---------- */
+.caixa-login {
+    max-width: 400px;
+    margin: var(--s-7) auto 0;
+    padding: var(--s-6);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+}
+
+.caixa-login h1 {
+    margin-bottom: var(--s-2);
+}
+
+.caixa-login .apagado {
+    margin-bottom: var(--s-5);
+}
+
+.caixa-login .btn {
+    width: 100%;
+    margin-top: var(--s-2);
+}
+
+/* ---------- 12. rodapé ---------- */
+.rodape {
+    border-top: 1px solid var(--linha);
+}
+
+.rodape__conteudo {
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: var(--s-5);
+    font-size: 14px;
+    color: var(--apagado);
+}
+
+/* ---------- 13. telas estreitas ---------- */
+@media (max-width: 860px) {
+    /* o menu desce para uma segunda linha, com área de toque de 44px */
+    .topo__conteudo {
+        flex-wrap: wrap;
+        gap: 0 var(--s-5);
+        padding-top: var(--s-2);
+    }
+
+    .topo nav {
+        order: 3;
+        width: 100%;
+        gap: var(--s-5);
+        overflow-x: auto;
+    }
+
+    .topo nav a {
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 640px) {
+    main {
+        padding: var(--s-6) var(--s-4) var(--s-7);
+    }
+
+    .topo__conteudo {
+        padding-left: var(--s-4);
+        padding-right: var(--s-4);
+    }
+
+    .usuario span {
+        display: none;      /* o papel some no celular; fica nome e "Sair" */
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .titulo-pagina .btn,
+    .acoes .btn,
+    .acoes button,
+    .acoes .form-inline {
+        width: 100%;
+    }
+
+    .acoes .form-inline .btn {
+        width: 100%;
+    }
+
+    .linha-campos {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .filtros .acoes,
+    .filtros .acoes .btn {
+        width: 100%;
+    }
+
+    /* a tabela vira uma pilha de blocos: cada célula mostra o rótulo antes do valor */
+    table {
+        width: 100%;
+        margin: 0;
+    }
+
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+    }
+
+    tbody tr {
+        padding: var(--s-4) 0;
+        border-bottom: 1px solid var(--linha);
+    }
+
+    tbody tr:first-child {
+        border-top: 1px solid var(--borda);
+    }
+
+    tbody tr:hover {
+        background: none;
+    }
+
+    /* o rótulo fica numa coluna fixa à esquerda e o valor corre normal ao lado */
+    td {
+        position: relative;
+        padding: var(--s-1) 0 var(--s-1) 124px;
+        border: 0;
+    }
+
+    td::before {
+        content: attr(data-rotulo);
+        position: absolute;
+        left: 0;
+        top: var(--s-1);
+        width: 112px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--apagado);
+    }
+
+    td.numero {
+        text-align: left;
+    }
+
+    td.acoes-linha {
+        display: block;
+        padding-left: 0;
+        padding-top: var(--s-3);
+        text-align: left;
+    }
+
+    td.acoes-linha::before {
+        content: none;
+    }
+
+    td.acoes-linha .btn,
+    td.acoes-linha .form-inline {
+        display: flex;
+        width: 100%;
+    }
+
+    td.acoes-linha .form-inline + .form-inline,
+    td.acoes-linha .btn + .btn,
+    td.acoes-linha .btn + .form-inline {
+        margin-top: var(--s-2);
+    }
+
+    .caixa-login {
+        margin-top: var(--s-5);
+        padding: var(--s-5);
+    }
+}
+
+/* ---------- 14. movimento reduzido: nada se mexe ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+
+    .btn:hover,
+    .btn:active,
+    button:not([class]):hover,
+    button:not([class]):active {
+        transform: none !important;
+    }
+}
