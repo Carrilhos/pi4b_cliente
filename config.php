@@ -1,9 +1,10 @@
 <?php
 // config.php: configurações do cliente web
-// a URL da API fica só aqui; para apontar para outro servidor, basta trocar esta linha
+// a URL da API fica só aqui; em produção ela vem da variável de ambiente API_URL
 
-// endereço da API de monitorias (sem a barra no final)
-define('API_URL', 'http://localhost:3000');
+// endereço da API de monitorias; sem a variável, usa a API local (desenvolvimento)
+// a barra do final é tirada, porque os caminhos já começam com "/"
+define('API_URL', rtrim(getenv('API_URL') ?: 'http://localhost:3000', '/'));
 
 // quanto tempo esperar a API, em segundos
 define('API_TEMPO_CONEXAO', 5);  // para conseguir conectar

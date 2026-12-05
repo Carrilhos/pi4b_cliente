@@ -14,11 +14,20 @@ No Windows, o jeito mais rápido de instalar o PHP é `winget install PHP.PHP.8.
 
 ## Configuração
 
-O endereço da API fica em `config.php`:
+O endereço da API vem da variável de ambiente `API_URL`. Sem ela, o cliente usa `http://localhost:3000`
+(veja `config.php`).
 
-```php
-define('API_URL', 'http://localhost:3000');
+```bash
+# Linux/macOS
+API_URL=https://api.exemplo.com php -S localhost:8000
+
+# Windows (PowerShell)
+$env:API_URL = "https://api.exemplo.com"; php -S localhost:8000
 ```
+
+No deploy, defina `API_URL` no painel do provedor (ou no ambiente do servidor). No Apache, use
+`SetEnv API_URL https://api.exemplo.com` no VirtualHost ou no `.htaccess`. No Nginx com PHP-FPM, use
+`fastcgi_param API_URL https://api.exemplo.com;` (ou `env[API_URL] = ...` no pool do FPM, com `clear_env = no`).
 
 ## Como rodar
 
