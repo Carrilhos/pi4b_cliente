@@ -41,6 +41,20 @@ Abra `http://localhost:8000` e entre com um usuário de teste (senha `senha123`)
 (monitora), `diego.rocha@exemplo.edu.br` (aluno), `coordenacao@exemplo.edu.br` (coordenação) ou `admin@exemplo.edu.br`.
 Se a API estiver desligada, a tela mostra uma mensagem em vez de um erro do PHP.
 
+## Deploy no Render (grátis)
+
+O cliente roda no Render como container (Docker), a partir do `Dockerfile` e do `Caddyfile`. O build é feito
+nos servidores do Render, então não precisa ter Docker na máquina.
+
+1. No [Render](https://render.com), **New → Web Service** e escolha este repositório.
+2. Em **Language**, escolha **Docker** e o plano **Free**.
+3. Em **Environment Variables**, crie `API_URL` com o endereço público da API (sem barra no final).
+4. Clique em **Deploy Web Service**. Cada push na branch principal faz um deploy novo.
+
+No plano grátis, o serviço dorme depois de 15 minutos sem acesso e o próximo acesso leva até um minuto.
+Quando ele dorme ou reinicia, quem estava logado precisa entrar de novo (a sessão do PHP fica em arquivo,
+dentro do container).
+
 ## Estrutura
 
 Cada página tem duas partes: a **lógica** (na raiz) e a **tela** (em `telas/`). Assim o visual pode ser trocado
@@ -48,7 +62,7 @@ Cada página tem duas partes: a **lógica** (na raiz) e a **tela** (em `telas/`)
 
 ```
 monitorias-web/
-├── config.php              # URL da API, tempos de espera e fuso horário
+├── config.php              # URL da API (variável API_URL), tempos de espera e fuso horário
 ├── api.php                 # chamarApi() com cURL, login e papéis, avisos, datas e e()
 ├── index.php               # manda para as sessões (logado) ou para o login
 ├── login.php, sair.php
@@ -60,7 +74,9 @@ monitorias-web/
 │   ├── cabecalho.php       # início do HTML, menu do papel, título e avisos
 │   ├── rodape.php          # fim do HTML
 │   └── formatar.php        # datas, status e números do jeito que aparecem na tela
-└── css/estilo.css          # visual (regras no DESIGN.md)
+├── css/estilo.css          # visual (regras no DESIGN.md)
+├── Dockerfile              # imagem do deploy (PHP 8.4 + FrankenPHP)
+└── Caddyfile               # servidor web do container; bloqueia layout/, telas/, config.php e api.php
 ```
 
 ## Como fazer uma tela nova

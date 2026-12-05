@@ -1,0 +1,16 @@
+# Caddyfile: configuração do servidor web dentro do container
+:{$PORT:80} {
+	root * /app
+	encode zstd gzip
+
+	# arquivos que só são usados por dentro (require) não podem ser abertos direto pelo navegador
+	@interno path /layout/* /telas/* /config.php /api.php
+	handle @interno {
+		respond 404
+	}
+
+	# o resto: páginas .php e o css
+	handle {
+		php_server
+	}
+}
