@@ -13,8 +13,8 @@ $erro = null;          // mensagem em cima do formulário
 $errosCampos = [];     // problema de cada campo, vindo de um 400
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $senha = $_POST['senha'] ?? '';
+    $email = trim(textoPost('email'));
+    $senha = textoPost('senha');
 
     $resposta = chamarApi('POST', '/login', ['email' => $email, 'senha' => $senha]);
 

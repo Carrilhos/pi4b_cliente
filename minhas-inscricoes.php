@@ -14,8 +14,8 @@ if ($usuario['alunoId'] === null) {
 $alunoId = (int) $usuario['alunoId'];
 
 // cancelar inscrição: o formulário manda POST e aqui vira DELETE na API
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'cancelar') {
-    $inscricaoId = (int) ($_POST['inscricao'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && textoPost('acao') === 'cancelar') {
+    $inscricaoId = idPost('inscricao');
     $resposta = chamarApi('DELETE', '/inscricoes/' . $inscricaoId);
 
     if ($resposta['status'] === 200) {
@@ -52,8 +52,10 @@ if ($respostaDisciplinas['status'] === 200) {
 foreach ($inscricoes as $i => $inscricao) {
     $ativa = $inscricao['status'] === 'ATIVA';
     $inscricoes[$i]['disciplinaCodigo'] = $codigos[$inscricao['sessao']['disciplinaId']] ?? '';
-    // cancelar só enquanto a sessão está ABERTA (a API recusa depois disso)
-    $inscricoes[$i]['podeCancelar'] = $ativa && $inscricao['sessao']['status'] === 'ABERTA';
+    // cancelar só com a sessão ABERTA e antes do fim (a API recusa depois disso)
+    $inscricoes[$i]['podeCancelar'] = $ativa
+        && $inscricao['sessao']['status'] === 'ABERTA'
+        && !jaTerminou($inscricao['sessao']['fim']);
     // avaliar só depois que o monitor concluiu a sessão
     // a API não diz se já foi avaliada: se foi, o 409 JA_AVALIADA aparece na tela de avaliar
     $inscricoes[$i]['podeAvaliar'] = $ativa && $inscricao['sessao']['status'] === 'CONCLUIDA';

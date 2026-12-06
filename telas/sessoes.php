@@ -4,10 +4,11 @@
 //   $filtros       ['disciplina' => int, 'status' => texto, 'data' => texto], os valores escolhidos
 //   $disciplinas   lista de disciplinas (id, codigo, nome) para o select
 //   $listaStatus   valores possíveis do select de status
-//   $sessoes       lista de sessões; cada uma com disciplinaCodigo e podeInscrever já calculados
+//   $sessoes       lista de sessões; cada uma com disciplinaCodigo, inscricaoId, inscrito,
+//                  podeInscrever e podeCancelar já calculados
 //   $erro          mensagem quando a lista não pôde ser carregada (ou null)
-//   $ehAluno       true se aparece a coluna de ações (Inscrever-se)
-//   $enderecoLista sessoes.php com os filtros atuais (destino do POST de inscrição)
+//   $ehAluno       true se aparece a coluna de ações (Inscrever-se / Cancelar inscrição)
+//   $enderecoLista sessoes.php com os filtros atuais (destino do POST de inscrever e cancelar)
 //   $temFiltro     true se algum filtro está ativo
 //   $titulo, $acao (cabeçalho)
 require __DIR__ . '/../layout/cabecalho.php';
@@ -88,8 +89,17 @@ require __DIR__ . '/../layout/cabecalho.php';
                     <td data-rotulo="Status"><span class="status <?= e(classeStatus($sessao['status'])) ?>"><?= e(nomeStatus($sessao['status'])) ?></span></td>
                     <?php if ($ehAluno): ?>
                         <td class="acoes-linha">
-                            <?php if ($sessao['podeInscrever']): ?>
+                            <?php if ($sessao['podeCancelar']): ?>
                                 <form class="form-inline" method="post" action="<?= e($enderecoLista) ?>">
+                                    <input type="hidden" name="acao" value="cancelar">
+                                    <input type="hidden" name="inscricao" value="<?= (int) $sessao['inscricaoId'] ?>">
+                                    <button class="btn btn-secundario btn-compacto" type="submit">Cancelar inscrição</button>
+                                </form>
+                            <?php elseif ($sessao['inscrito']): ?>
+                                <span class="apagado">Inscrito</span>
+                            <?php elseif ($sessao['podeInscrever']): ?>
+                                <form class="form-inline" method="post" action="<?= e($enderecoLista) ?>">
+                                    <input type="hidden" name="acao" value="inscrever">
                                     <input type="hidden" name="sessao" value="<?= (int) $sessao['id'] ?>">
                                     <button class="btn btn-secundario btn-compacto" type="submit">Inscrever-se</button>
                                 </form>

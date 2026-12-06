@@ -6,6 +6,7 @@
 //   $disciplinas: id, codigo, nome (para o filtro)
 //   $filtroAtivo ('', 'true' ou 'false'), $filtroDisciplina (0 = todas)
 //   $enderecoAtual: monitores.php com os filtros, para onde vão os formulários de ativar/desativar
+// cada linha tem "Editar" (abre novo-monitor.php?monitor=ID, as disciplinas do monitor) e ativar/desativar
 //   $temFiltro: true se algum filtro está ligado
 //   $erro: mensagem da API ou null
 require __DIR__ . '/../layout/cabecalho.php';
@@ -44,7 +45,7 @@ require __DIR__ . '/../layout/cabecalho.php';
             <a href="monitores.php">Limpar filtros</a>
         <?php else: ?>
             <p>Ainda não há monitores.</p>
-            <a href="novo-monitor.php">Cadastrar monitor</a>
+            <a href="alunos.php">Tornar um aluno monitor</a>
         <?php endif; ?>
     </div>
 <?php elseif ($monitores): ?>
@@ -54,7 +55,7 @@ require __DIR__ . '/../layout/cabecalho.php';
             <?php foreach ($monitores as $monitor): ?>
                 <tr>
                     <td data-rotulo="Nome"><?= e($monitor['nome']) ?><?php if ($monitor['matricula'] !== ''): ?><span class="sub">Matrícula <?= e($monitor['matricula']) ?></span><?php endif; ?></td>
-                    <td data-rotulo="Disciplinas"><?= e($monitor['nomesDisciplinas']) ?></td>
+                    <td data-rotulo="Disciplinas"><?= $monitor['nomesDisciplinas'] !== '' ? e($monitor['nomesDisciplinas']) : 'Nenhuma' ?></td>
                     <td data-rotulo="Situação">
                         <?php if ($monitor['ativo']): ?>
                             <span class="status ativo">Ativo</span>
@@ -63,6 +64,7 @@ require __DIR__ . '/../layout/cabecalho.php';
                         <?php endif; ?>
                     </td>
                     <td class="acoes-linha">
+                        <a class="btn btn-secundario btn-compacto" href="novo-monitor.php?monitor=<?= (int) $monitor['id'] ?>" aria-label="Editar disciplinas de <?= e($monitor['nome']) ?>">Editar</a>
                         <form class="form-inline" method="post" action="<?= e($enderecoAtual) ?>">
                             <input type="hidden" name="acao" value="alterar">
                             <input type="hidden" name="monitor" value="<?= (int) $monitor['id'] ?>">

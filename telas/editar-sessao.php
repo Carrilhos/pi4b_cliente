@@ -3,7 +3,7 @@
 // recebe da lógica (editar-sessao.php):
 //   $titulo, $voltar
 //   $sessao: a sessão da API (id, disciplinaNome, ...) ou null se não foi encontrada
-//   $campos: inicio, fim, local, vagas (o que vai nos campos)
+//   $campos: inicio, duracaoMinutos, local, vagas (o que vai nos campos)
 //   $inscritos: quantas inscrições ativas a sessão tem (o mínimo de vagas)
 //   $errosCampos: ['campo' => 'problema'], $primeiroErro: campo com autofocus ou null
 //   $erro: mensagem em cima do formulário ou null
@@ -25,7 +25,9 @@ require __DIR__ . '/../layout/cabecalho.php';
             </div>
 
             <?php
-            // início, fim, local e vagas: o mesmo pedaço da tela de nova sessão
+            // início, duração, local e vagas: o mesmo pedaço da tela de nova sessão
+            // a duração atual serve para avisar quando ela não está mais entre as opções
+            $duracaoAtual = $sessao['duracaoMinutos'];
             if ($inscritos === 0) {
                 $dicaVagas = 'Nenhum aluno inscrito ainda.';
             } elseif ($inscritos === 1) {

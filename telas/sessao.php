@@ -7,6 +7,8 @@
 //   $podeEditar, $podeCancelar, $podeConcluir   quais botões aparecem
 //   $abertaJaTerminou      true se está ABERTA mas o horário já passou
 //   $confirmarCancelamento true para mostrar a caixa "Cancelar esta sessão?"
+//   $podeInscrever, $podeCancelarInscricao, $alunoInscrito   inscrição do aluno logado (Inscrever-se / Cancelar inscrição / "Inscrito")
+//   $inscricaoId           id da inscrição ATIVA do aluno nesta sessão, ou null
 //   $verInscritos          true se a tabela de inscritos aparece
 //   $inscritos             lista de inscrições (nome, matricula, status)
 //   $inscritosAtivos       quantas inscrições estão ATIVA
@@ -66,6 +68,25 @@ require __DIR__ . '/../layout/cabecalho.php';
                 <form class="form-inline" method="post" action="<?= e($enderecoSessao) ?>">
                     <input type="hidden" name="acao" value="concluir">
                     <button class="btn btn-primario" type="submit">Concluir sessão</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($podeInscrever || $alunoInscrito): ?>
+        <div class="acoes">
+            <?php if ($podeCancelarInscricao): ?>
+                <form class="form-inline" method="post" action="<?= e($enderecoSessao) ?>">
+                    <input type="hidden" name="acao" value="cancelar-inscricao">
+                    <input type="hidden" name="inscricao" value="<?= (int) $inscricaoId ?>">
+                    <button class="btn btn-secundario" type="submit">Cancelar inscrição</button>
+                </form>
+            <?php elseif ($alunoInscrito): ?>
+                <span class="apagado">Inscrito</span>
+            <?php else: ?>
+                <form class="form-inline" method="post" action="<?= e($enderecoSessao) ?>">
+                    <input type="hidden" name="acao" value="inscrever">
+                    <button class="btn btn-primario" type="submit">Inscrever-se</button>
                 </form>
             <?php endif; ?>
         </div>

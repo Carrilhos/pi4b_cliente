@@ -60,7 +60,8 @@ listas, tabelas e formulários atrás de um login. Por isso:
 19. Nome do sistema à esquerda; os itens do papel (seção 5 do `PLANEJAMENTO.md`) no meio ou à direita;
     nome do usuário, papel e "Sair" no fim.
 20. Página atual: `aria-current="page"` e uma barra de 2px embaixo da palavra.
-21. Abaixo de 860px, os itens descem para uma segunda linha da barra, com 48px de altura de toque (sem JS).
+21. Abaixo de 1080px, os itens descem para uma segunda linha da barra, com 48px de altura de toque (sem JS).
+    O limite é a largura do menu mais cheio (ADMIN, com 6 itens) numa linha só.
 
 ### Tabelas e listas
 

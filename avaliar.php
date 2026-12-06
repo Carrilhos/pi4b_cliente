@@ -13,8 +13,8 @@ if ($usuario['alunoId'] === null) {
 }
 $alunoId = (int) $usuario['alunoId'];
 
-// (int) para ninguém montar outro caminho da API pela URL
-$inscricaoId = (int) ($_GET['inscricao'] ?? 0);
+// idGet (só dígitos) para ninguém montar outro caminho da API pela URL
+$inscricaoId = idGet('inscricao');
 
 // a API não tem GET de uma inscrição só; procura na lista do aluno para mostrar qual sessão está sendo avaliada
 $resposta = chamarApi('GET', '/alunos/' . $alunoId . '/inscricoes');
@@ -40,8 +40,8 @@ $erro = null;          // mensagem em cima do formulário
 $errosCampos = [];     // problema de cada campo, vindo de um 400
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nota = $_POST['nota'] ?? '';
-    $comentario = trim($_POST['comentario'] ?? '');
+    $nota = textoPost('nota');
+    $comentario = trim(textoPost('comentario'));
 
     // a API exige a nota como inteiro; sem nota escolhida vira 0 e a API responde 400 no campo nota
     $corpo = ['nota' => (int) $nota];

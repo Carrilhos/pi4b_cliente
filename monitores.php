@@ -9,11 +9,11 @@ $erro = null;   // mensagem da API em cima da lista
 
 // filtros que vieram pela URL; o que não for válido fica vazio
 // ativo vai como TEXTO 'true'/'false': http_build_query transformaria o booleano true em "1"
-$filtroAtivo = $_GET['ativo'] ?? '';
+$filtroAtivo = textoGet('ativo');
 if ($filtroAtivo !== 'true' && $filtroAtivo !== 'false') {
     $filtroAtivo = '';
 }
-$filtroDisciplina = (int) ($_GET['disciplina'] ?? 0);
+$filtroDisciplina = idGet('disciplina');
 
 // array_filter tira os filtros vazios ('' e 0): a API responde 400 para disciplina= vazio
 $filtros = array_filter([
@@ -29,10 +29,10 @@ if ($query !== '') {
 }
 
 // ativar ou desativar: o formulário manda POST e aqui vira PUT na API
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'alterar') {
-    $monitorId = (int) ($_POST['monitor'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && textoPost('acao') === 'alterar') {
+    $monitorId = idPost('monitor');
     // a API exige um booleano de verdade no JSON
-    $ativo = ($_POST['ativo'] ?? '') === '1';
+    $ativo = textoPost('ativo') === '1';
 
     $resposta = chamarApi('PUT', '/monitores/' . $monitorId, ['ativo' => $ativo]);
 
@@ -85,5 +85,5 @@ if ($resposta['status'] === 200) {
 $temFiltro = $query !== '';
 
 $titulo = 'Monitores';
-$acao = ['href' => 'novo-monitor.php', 'texto' => 'Novo monitor'];
+$acao = ['href' => 'novo-monitor.php', 'texto' => 'Vincular disciplinas'];
 require __DIR__ . '/telas/monitores.php';

@@ -68,7 +68,10 @@ monitorias-web/
 ├── login.php, sair.php
 ├── sessoes.php, sessao.php, nova-sessao.php, editar-sessao.php
 ├── minhas-inscricoes.php, avaliar.php
-├── monitores.php, novo-monitor.php, relatorio.php
+├── alunos.php, novo-aluno.php
+├── monitores.php, novo-monitor.php   # novo-monitor.php?monitor=ID edita as disciplinas do monitor
+├── disciplinas.php, nova-disciplina.php, editar-disciplina.php
+├── relatorio.php
 ├── telas/                  # o HTML de cada página (mesmo nome do arquivo da lógica)
 ├── layout/
 │   ├── cabecalho.php       # início do HTML, menu do papel, título e avisos
@@ -122,6 +125,13 @@ require __DIR__ . '/../layout/cabecalho.php';
   já convertido em array. Nos erros, ele traz `erro`, `mensagem` e, no `400`, `detalhes` (use `errosDosCampos()`).
 - Se o usuário já fez login, o token guardado em `$_SESSION['token']` vai junto em toda chamada. Se a API responder
   401 (token vencido), o `chamarApi()` manda a pessoa para o login com o aviso "Sua sessão expirou".
+- O `exigirLogin()` (e o `exigirPapel()`, que chama ele) relê o usuário com `GET /me` uma vez por página e atualiza
+  `$_SESSION['usuario']`: quem virou monitor (ou deixou de ser) vê o menu certo sem entrar de novo. Se a API estiver
+  fora do ar ou der outro erro, fica o usuário que já estava na sessão.
+- Leia o formulário e o endereço com `textoPost('campo')` / `textoGet('campo')` (texto, sem trim) e os ids com
+  `idPost('campo')` / `idGet('id')` (só dígitos; o resto vira 0), nunca direto em `$_POST`/`$_GET`. Um pedido forjado
+  pode mandar o campo como lista (`?id[]=1`): assim ele vira `''` ou `0` em vez de erro fatal, "Array" ou o id 1.
+  Campo que é lista de verdade (checkboxes `nome[]`): `listaPost('nome')`.
 - Depois de um POST que deu certo: `guardarAviso('ok', '...')` e `redirecionar(...)`. O cabeçalho mostra o aviso
   na próxima página, e um F5 não reenvia o formulário.
 - O menu de cada papel é montado em `montarMenu()`, no `api.php`.

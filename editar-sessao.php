@@ -7,8 +7,8 @@ exigirPapel('MONITOR');
 
 $usuario = usuarioLogado();
 
-// (int) impede que alguém mande "../" no caminho da API
-$id = (int) ($_GET['id'] ?? 0);
+// idGet (só dígitos) impede que alguém mande "../" no caminho da API
+$id = idGet('id');
 
 $erro = null;          // mensagem em cima do formulário (ou no lugar dele, se a sessão não existe)
 $errosCampos = [];     // problema de cada campo, vindo de um 400
@@ -44,9 +44,10 @@ if ($sessao) {
     $inscritos = $sessao['vagas'] - $sessao['vagasDisponiveis'];
 
     // primeira vez: os campos vêm da sessão (o datetime-local não aceita segundos)
+    // duração fora da lista (sessão antiga) não marca nenhuma opção: a pessoa precisa escolher uma
     $campos = [
         'inicio' => paraFormulario($sessao['inicio']),
-        'fim' => paraFormulario($sessao['fim']),
+        'duracaoMinutos' => $sessao['duracaoMinutos'],
         'local' => $sessao['local'],
         'vagas' => $sessao['vagas'],
     ];
@@ -54,7 +55,7 @@ if ($sessao) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // depois de um erro, o formulário volta com o que a pessoa digitou
         foreach ($campos as $nome => $valor) {
-            $campos[$nome] = trim($_POST[$nome] ?? '');
+            $campos[$nome] = trim(textoPost($nome));
         }
 
         // o PUT pede o corpo inteiro, igual ao POST /sessoes
@@ -64,9 +65,9 @@ if ($sessao) {
             'monitorId' => (int) $sessao['monitorId'],
             'disciplinaId' => (int) $sessao['disciplinaId'],
             'inicio' => paraApi($campos['inicio']),
-            'fim' => paraApi($campos['fim']),
+            'duracaoMinutos' => inteiroOuTexto($campos['duracaoMinutos']),
             'local' => $campos['local'],
-            'vagas' => (int) $campos['vagas'],
+            'vagas' => inteiroOuTexto($campos['vagas']),
         ];
 
         $resposta = chamarApi('PUT', '/sessoes/' . $id, $corpo);
@@ -83,7 +84,7 @@ if ($sessao) {
         $errosCampos = errosDosCampos($resposta);
 
         // o foco vai para o primeiro campo com erro, na ordem em que aparecem na tela
-        foreach (['inicio', 'fim', 'local', 'vagas'] as $nome) {
+        foreach (['inicio', 'duracaoMinutos', 'local', 'vagas'] as $nome) {
             if (isset($errosCampos[$nome])) {
                 $primeiroErro = $nome;
                 break;

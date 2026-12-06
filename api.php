@@ -98,6 +98,68 @@ function errosDosCampos($resposta)
 }
 
 // ---------------------------------------------------------------------------
+// o que veio do formulário ($_POST) e do endereço ($_GET)
+// ---------------------------------------------------------------------------
+
+// as páginas leem os campos só por estas funções, nunca direto em $_POST/$_GET (lá só o isset, para saber se veio):
+// um pedido forjado pode mandar o campo como lista (vagas[]=1, ?id[]=38), e aí o trim() dava erro fatal,
+// o texto virava "Array" e o (int) virava 1 (abria o registro 1)
+
+// o texto de um campo do formulário; '' se não veio ou veio como lista
+// não tira os espaços: a página que precisa chama trim()
+function textoPost($nome)
+{
+    $valor = $_POST[$nome] ?? '';
+    return is_string($valor) ? $valor : '';
+}
+
+// o texto de um parâmetro do endereço (?nome=...); '' se não veio ou veio como lista
+function textoGet($nome)
+{
+    $valor = $_GET[$nome] ?? '';
+    return is_string($valor) ? $valor : '';
+}
+
+// id de um campo do formulário: só dígitos vira inteiro; o resto (vazio, "abc", "1.5", lista) vira 0
+// o 0 vai para a API do mesmo jeito, que responde 400/404; e ninguém monta um caminho estranho com ../
+function idPost($nome)
+{
+    return textoParaId(textoPost($nome));
+}
+
+// id de um parâmetro do endereço (?id=12), com a mesma regra do idPost
+function idGet($nome)
+{
+    return textoParaId(textoGet($nome));
+}
+
+// usada pelo idPost e pelo idGet
+function textoParaId($texto)
+{
+    return preg_match('/^\d+$/D', $texto) ? (int) $texto : 0;
+}
+
+// um campo que é lista de verdade (checkboxes com nome[]): só os itens que são texto
+// [] se não veio ou veio um texto só; um item que veio como lista (nome[0][]=1) fica de fora
+function listaPost($nome)
+{
+    $valor = $_POST[$nome] ?? [];
+    if (!is_array($valor)) {
+        return [];
+    }
+    return array_values(array_filter($valor, 'is_string'));
+}
+
+// número digitado no formulário para o corpo da API: só dígitos vira inteiro ("10" vira 10)
+// o resto ("2.5", "2,5", "-1", "abc", vazio) vai como texto e a API responde 400 no campo
+// (o (int) transformava "2.5" em 2 e "abc" em 0 sem avisar ninguém)
+// usada na nova sessão e na edição de sessão
+function inteiroOuTexto($texto)
+{
+    return preg_match('/^\d+$/D', $texto) ? (int) $texto : $texto;
+}
+
+// ---------------------------------------------------------------------------
 // login e papéis
 // ---------------------------------------------------------------------------
 
@@ -108,10 +170,31 @@ function usuarioLogado()
 }
 
 // sem login, vai para a tela de login; chamada no topo de toda página, menos o login
+// (o exigirPapel também chama esta); depois atualiza o usuário da sessão com o GET /me
 function exigirLogin()
 {
     if (empty($_SESSION['token'])) {
         redirecionar('login.php');
+    }
+    atualizarUsuarioLogado();
+}
+
+// relê o usuário na API (GET /me), para o menu e os botões seguirem o papel de agora:
+// quem virou monitor (ou deixou de ser) depois do login já vê o menu certo, sem entrar de novo
+// static: a API é chamada no máximo uma vez por página, mesmo que exigirLogin rode mais de uma vez
+// API fora do ar ou outro erro: fica o usuário que já estava na sessão (a página mostra os erros normais);
+// 401 (token vencido) o chamarApi já manda para o login
+function atualizarUsuarioLogado()
+{
+    static $jaAtualizou = false;
+    if ($jaAtualizou) {
+        return;
+    }
+    $jaAtualizou = true;
+
+    $resposta = chamarApi('GET', '/me');
+    if ($resposta['status'] === 200 && is_array($resposta['dados'])) {
+        $_SESSION['usuario'] = $resposta['dados'];
     }
 }
 
@@ -162,7 +245,9 @@ function montarMenu()
         $menu[] = ['arquivo' => 'minhas-inscricoes.php', 'texto' => 'Minhas inscrições'];
     }
     if (temPapel('COORDENADOR')) {
+        $menu[] = ['arquivo' => 'alunos.php', 'texto' => 'Alunos'];
         $menu[] = ['arquivo' => 'monitores.php', 'texto' => 'Monitores'];
+        $menu[] = ['arquivo' => 'disciplinas.php', 'texto' => 'Disciplinas'];
         $menu[] = ['arquivo' => 'relatorio.php', 'texto' => 'Relatório'];
     }
     return $menu;

@@ -733,7 +733,8 @@ td.acoes-linha {
 }
 
 /* ---------- 13. telas estreitas ---------- */
-@media (max-width: 860px) {
+/* 1080px: o menu do ADMIN (6 itens + nome e papel) precisa de ~1030px numa linha só; abaixo disso ele desce */
+@media (max-width: 1080px) {
     /* o menu desce para uma segunda linha, com área de toque de 44px */
     .topo__conteudo {
         flex-wrap: wrap;
@@ -746,6 +747,9 @@ td.acoes-linha {
         width: 100%;
         gap: var(--s-5);
         overflow-x: auto;
+        /* a barra da página atual fica 1px abaixo do nav; sem isso o overflow mostra uma rolagem vertical */
+        padding-bottom: 1px;
+        margin-bottom: -1px;
     }
 
     .topo nav a {
